@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Logs - SIKEL</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f5;
+            margin: 0;
+            padding: 30px;
+            color: #26332d;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #153d32;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #198754;
+            text-decoration: none;
+        }
+
+        .log-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .log-card h3 {
+            margin-top: 0;
+            color: #153d32;
+        }
+
+        .log-card p {
+            line-height: 1.6;
+        }
+
+        .date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        &larr; Back to Dashboard
+    </a>
+
+    <h1>Admin Activity Logs</h1>
+    <p>History of administrative activities in SIKEL.</p>
+
+    {% if logs %}
+
+        {% for log in logs %}
+
+            <div class="log-card">
+
+                <h3>{{ log["action"] }}</h3>
+
+                <p>
+                    <strong>Admin:</strong>
+                    {{ log["admin_name"] }}
+                </p>
+
+                <p>
+                    <strong>Queue Number:</strong>
+                    {{ log["queue_number"] or "N/A" }}
+                </p>
+
+                <p>
+                    <strong>Details:</strong><br>
+                    {{ log["details"] }}
+                </p>
+
+                <p class="date">
+                    {{ log["created_at"] }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <p>No activity logs available yet.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

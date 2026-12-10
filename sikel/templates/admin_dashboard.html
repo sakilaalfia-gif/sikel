@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SIKEL</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            margin: 0;
+            color: #20312a;
+        }
+
+        header {
+            background: #153d32;
+            color: white;
+            padding: 25px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            color: #b9e5ce;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        .card h3 {
+            color: #66756e;
+            font-size: 15px;
+        }
+
+        .card p {
+            font-size: 32px;
+            font-weight: bold;
+            color: #153d32;
+            margin-bottom: 0;
+        }
+
+        .quick-actions {
+            margin-top: 35px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        .action-card h3 {
+            color: #153d32;
+        }
+
+        .action-card p {
+            color: #66756e;
+            line-height: 1.5;
+        }
+
+        .action-button {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .action-button:hover {
+            background: #146c43;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px 5%;
+            }
+
+            main {
+                width: 92%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>SIKEL Admin</h1>
+        <p>Welcome, {{ name }}</p>
+    </div>
+
+    <nav>
+        <a href="{{ url_for('admin_applications') }}">
+            Manage Applications
+        </a>
+
+        <a href="{{ url_for('admin_activity_logs') }}">
+            Activity Logs
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+    </nav>
+</header>
+
+<main>
+
+    <h2>Dashboard Overview</h2>
+    <p>Application Statistics</p>
+
+    <section class="stats">
+
+        <div class="card">
+            <h3>Total Applications</h3>
+            <p>{{ total_applications }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending</h3>
+            <p>{{ pending_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Under Review</h3>
+            <p>{{ under_review_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Approved</h3>
+            <p>{{ approved_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Completed</h3>
+            <p>{{ completed_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Need Revision</h3>
+            <p>{{ need_revision_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Rejected</h3>
+            <p>{{ rejected_count }}</p>
+        </div>
+
+    </section>
+
+    <!-- RECENT ADMIN ACTIVITIES -->
+
+    <section class="quick-actions">
+
+        <h2>Recent Admin Activities</h2>
+        <p>Latest administrative activities in SIKEL.</p>
+
+        {% if recent_logs %}
+
+            {% for log in recent_logs %}
+
+                <div class="action-card" style="margin-bottom: 15px;">
+
+                    <h3>{{ log["action"] }}</h3>
+
+                    <p>
+                        <strong>Admin:</strong>
+                        {{ log["admin_name"] }}
+                    </p>
+
+                    <p>
+                        <strong>Queue Number:</strong>
+                        {{ log["queue_number"] or "N/A" }}
+                    </p>
+
+                    <p>
+                        {{ log["details"] }}
+                    </p>
+
+                    <small>
+                        {{ log["created_at"] }}
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="action-card">
+                <p>No activities recorded yet.</p>
+            </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('admin_activity_logs') }}"
+           class="action-button">
+            View All Activities
+        </a>
+
+    </section>
+
+    <section class="quick-actions">
+
+        <h2>Quick Actions</h2>
+
+        <div class="action-grid">
+
+            <div class="action-card">
+                <h3>Manage Applications</h3>
+                <p>
+                    View citizen applications and
+                    manage their application status.
+                </p>
+
+                <a href="{{ url_for('admin_applications') }}"
+                   class="action-button">
+                    Open Applications
+                </a>
+            </div>
+
+            <div class="action-card">
+                <h3>Admin Activity Logs</h3>
+                <p>
+                    Review administrative activities,
+                    status changes, and admin notes.
+                </p>
+
+                <a href="{{ url_for('admin_activity_logs') }}"
+                   class="action-button">
+                    View Activity Logs
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

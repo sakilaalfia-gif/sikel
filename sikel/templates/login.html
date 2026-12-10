@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SIKEL</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+
+        <h1>SIKEL</h1>
+        <h2>Welcome Back!</h2>
+
+        <p class="auth-description">
+            Login to access your public service account.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+            placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+            placeholder="Enter your password" required>
+
+            <button type="submit" class="auth-button">
+                Login
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </p>
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+    </div>
+
+</body>
+</html>

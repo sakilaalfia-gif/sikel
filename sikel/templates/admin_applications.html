@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Applications - SIKEL</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .filter-container input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filter-container select {
+            min-width: 180px;
+        }
+
+        .admin-note {
+            width: 180px;
+            min-height: 65px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        .status-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 180px;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <nav class="navbar">
+        <div class="logo">
+            <span>SIKEL</span>
+            <small>Administrator Panel</small>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="nav-button">
+            Logout
+        </a>
+    </nav>
+
+    <main class="dashboard-content">
+
+        <span class="tag">ADMINISTRATION</span>
+
+        <h1>Application Management</h1>
+
+        <p>Review and manage citizen applications.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- SEARCH AND FILTER -->
+
+        <div class="filter-container">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search name, email, queue number..."
+            >
+
+            <select id="statusFilter">
+                <option value="">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Need Revision">Need Revision</option>
+                <option value="Approved">Approved</option>
+                <option value="Completed">Completed</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+
+        </div>
+
+        <!-- APPLICATION TABLE -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Queue Number</th>
+                        <th>Citizen Name</th>
+                        <th>Email</th>
+                        <th>Service</th>
+                        <th>Document</th>
+                        <th>Status</th>
+                        <th>Update Status & Note</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for app in applications %}
+
+                    <tr>
+
+                        <td>
+                            <span class="queue-number">
+                                {{ app.queue_number or "-" }}
+                            </span>
+                        </td>
+
+                        <td>{{ app.name }}</td>
+
+                        <td>{{ app.email }}</td>
+
+                        <td>{{ app.service_type }}</td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('view_document', filename=app.filename) }}"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                View Document
+                            </a>
+                        </td>
+
+                        <td>{{ app.status }}</td>
+
+                        <!-- UPDATE STATUS AND ADMIN NOTE -->
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('update_status', application_id=app.id) }}"
+                                class="status-form"
+                            >
+
+                                <select name="status" required>
+
+                                    {% for status_option in [
+                                        "Pending",
+                                        "Under Review",
+                                        "Need Revision",
+                                        "Approved",
+                                        "Completed",
+                                        "Rejected"
+                                    ] %}
+
+                                    <option
+                                        value="{{ status_option }}"
+                                        {% if app.status == status_option %}selected{% endif %}
+                                    >
+                                        {{ status_option }}
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <textarea
+                                    name="admin_note"
+                                    class="admin-note"
+                                    placeholder="Write revision reason or admin note..."
+                                    rows="3"
+                                >{{ app.admin_note or '' }}</textarea>
+
+                                <button
+                                    type="submit"
+                                    class="primary-button"
+                                >
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                        <!-- APPLICATION DETAILS -->
+
+                        <td>
+
+                            <a href="{{ url_for(
+                                'admin_application_detail',
+                                application_id=app.id
+                            ) }}">
+                                View Details
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8">
+                            No applications have been submitted yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <!-- SEARCH AND FILTER SCRIPT -->
+
+    <script>
+
+        const searchInput = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+
+        function filterApplications() {
+
+            const searchValue = searchInput.value.toLowerCase();
+            const selectedStatus = statusFilter.value;
+
+            const rows = document.querySelectorAll(
+                ".table-container tbody tr"
+            );
+
+            rows.forEach(row => {
+
+                const rowText = row.innerText.toLowerCase();
+
+                const statusCell = row.cells[5];
+
+                const rowStatus = statusCell
+                    ? statusCell.innerText.trim()
+                    : "";
+
+                const matchesSearch =
+                    rowText.includes(searchValue);
+
+                const matchesStatus =
+                    selectedStatus === "" ||
+                    rowStatus === selectedStatus;
+
+                row.style.display =
+                    matchesSearch && matchesStatus ? "" : "none";
+
+            });
+        }
+
+        searchInput.addEventListener("input", filterApplications);
+
+        statusFilter.addEventListener("change", filterApplications);
+
+    </script>
+
+</body>
+</html>
