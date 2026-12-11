@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - SIKEL</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <nav class="navbar">
+        <div class="logo">
+            <span>SIKEL</span>
+            <small>Public Service System</small>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="nav-button">
+            Logout
+        </a>
+    </nav>
+
+    
+<main class="dashboard-content">
+
+    <span class="tag">USER DASHBOARD</span>
+
+    <h1>Hello, {{ name }}!</h1>
+
+    <p>Welcome to your SIKEL dashboard.</p>
+
+    <div class="dashboard-card">
+
+        <h2>Your Account Information</h2>
+
+        <p><strong>Name:</strong> {{ name }}</p>
+
+        <p><strong>Role:</strong> {{ role|title }}</p>
+
+        {% if role == "admin" %}
+
+            <div class="role-message">
+
+                <h3>Administrator Panel</h3>
+
+                <p>
+                    Manage citizen applications
+                    and public service activities.
+                </p>
+
+                <a href="{{ url_for('admin_applications') }}"
+                class="primary-button">
+                    Manage Applications →
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="role-message">
+
+                <h3>Citizen Portal</h3>
+
+                <p>
+                    Submit document applications
+                    and track your service requests.
+                </p>
+
+                <a href="{{ url_for('apply') }}"
+                class="primary-button">
+                    Submit Application →
+                </a>
+
+                <br><br>
+
+                <a href="{{ url_for('my_applications') }}"
+                class="primary-button">
+                    Track My Applications →
+                </a>
+<a href="{{ url_for('notifications') }}" class="primary-button">
+    My Notifications
+
+    {% if unread_notifications > 0 %}
+        <span class="notification-badge">
+            {{ unread_notifications }}
+        </span>
+    {% endif %}
+
+    →
+</a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+    
+
+</body>
+</html>
+<style>.notification-badge {
+    display: inline-block;
+    background: red;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 8px;
+    font-size: 12px;
+    margin-left: 5px;
+}
+</style>

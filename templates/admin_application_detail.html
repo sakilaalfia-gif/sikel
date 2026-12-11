@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Detail - SIKEL</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            margin: 0;
+            color: #20312a;
+        }
+
+        header {
+            background: #153d32;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        main {
+            width: 85%;
+            max-width: 850px;
+            margin: 35px auto;
+        }
+
+        .detail-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        .detail-row {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-row strong {
+            display: block;
+            color: #66756e;
+            margin-bottom: 8px;
+        }
+
+        .detail-row span {
+            font-size: 16px;
+        }
+
+        .qr-image {
+            width: 180px;
+            margin-top: 10px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #153d32;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SIKEL Admin</h1>
+    <p>Application Detail</p>
+</header>
+
+<main>
+    <div class="detail-card">
+
+        <h2>Citizen Application Details</h2>
+
+        <div class="detail-row">
+            <strong>Application ID</strong>
+            <span>{{ application.id }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Queue Number</strong>
+            <span>{{ application.queue_number or "-" }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Citizen Name</strong>
+            <span>{{ application.name }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Email</strong>
+            <span>{{ application.email }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Service Type</strong>
+            <span>{{ application.service_type }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Description</strong>
+            <span>{{ application.description or "No description provided." }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Submission Date</strong>
+            <span>{{ application.created_at }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Application Status</strong>
+            <span>{{ application.status }}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Uploaded Document</strong>
+            <a href="{{ url_for(
+                'view_document',
+                filename=application.filename
+            ) }}" target="_blank" rel="noopener">
+                View Document
+            </a>
+        </div>
+
+        {% if application.qr_filename %}
+        <div class="detail-row">
+            <strong>Queue QR Code</strong>
+            <img
+                class="qr-image"
+                src="{{ url_for(
+                    'static',
+                    filename='qrcodes/' ~ application.qr_filename
+                ) }}"
+                alt="Application QR Code"
+            >
+        </div>
+        {% endif %}
+
+        <a href="{{ url_for('admin_applications') }}" class="button">
+            Back to Applications
+        </a>
+
+    </div>
+</main>
+
+</body>
+</html>

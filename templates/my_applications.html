@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Applications - SIKEL</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .note-box {
+            background: #fff8e8;
+            border-left: 4px solid #d69b32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            min-width: 180px;
+            max-width: 280px;
+            overflow-wrap: anywhere;
+        }
+
+        .note-box strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .qr-image {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+        }
+
+        .status-text {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <nav class="navbar">
+        <div class="logo">
+            <span>SIKEL</span>
+            <small>Citizen Portal</small>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="nav-button">
+            Logout
+        </a>
+    </nav>
+
+    <main class="dashboard-content">
+
+        <span class="tag">CITIZEN PORTAL</span>
+
+        <h1>My Applications</h1>
+
+        <p>Track your submitted applications and queue information.</p>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Queue Number</th>
+                        <th>Service</th>
+                        <th>QR Ticket</th>
+                        <th>Status</th>
+                        <th>Admin Note</th>
+                        <th>Submitted At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for app in applications %}
+
+                    <tr>
+                        <td>
+                            <strong>
+                                {{ app.queue_number or "-" }}
+                            </strong>
+                        </td>
+
+                        <td>{{ app.service_type }}</td>
+
+                        <td>
+                            {% if app.qr_filename %}
+                                <img
+                                    src="{{ url_for('static', filename='qrcodes/' ~ app.qr_filename) }}"
+                                    alt="Queue QR Code"
+                                    class="qr-image"
+                                >
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status-text">
+                                {{ app.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if app.admin_note %}
+                                <div class="note-box">
+                                    <strong>Admin Feedback:</strong>
+                                    {{ app.admin_note }}
+                                </div>
+                            {% else %}
+                                <span>No note from admin yet.</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ app.created_at }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            You have not submitted any applications yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <br>
+
+        <a href="{{ url_for('dashboard') }}" class="primary-button">
+            Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

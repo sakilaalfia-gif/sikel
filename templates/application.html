@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Submit Application - SIKEL</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+
+        <h1>SIKEL</h1>
+        <h2>Document Application</h2>
+
+        <p class="auth-description">
+            Submit your administrative service request.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label>Select Service</label>
+
+            <select name="service_type" required>
+                <option value="">Choose a service</option>
+                <option value="KTP">ID Card (KTP)</option>
+                <option value="Family Card (KK)">
+                    Family Card (KK)
+                </option>
+                <option value="Moving Letter">
+                    Moving Letter
+                </option>
+            </select>
+
+            <label>Application Description</label>
+
+            <textarea
+                name="description"
+                placeholder="Explain your application..."
+                rows="4"></textarea>
+
+            <label>Upload Supporting Document</label>
+
+            <input
+                type="file"
+                name="document"
+                accept=".pdf,.png,.jpg,.jpeg"
+                required
+            >
+
+            <small>Maximum file size: 5 MB.</small>
+
+            <button type="submit" class="auth-button">
+                Submit Application
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('dashboard') }}"
+        class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

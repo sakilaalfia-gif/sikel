@@ -1,14 +1,27 @@
-__pycache__/
-*.pyc
-venv/
-.env
 
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Local database
 database.db
 *.sqlite
 *.sqlite3
 
+# Uploaded documents and user files
 uploads/*
-static/qrcodes/*
-
 !uploads/.gitkeep
-!static/qrcodes/.gitkeep
+
+# IDE and operating system
+.vscode/
+.DS_Store
+Thumbs.db

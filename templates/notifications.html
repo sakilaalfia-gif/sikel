@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notifications - SIKEL</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f5;
+            margin: 0;
+            padding: 30px;
+            color: #26352e;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #153d32;
+        }
+
+        .notification {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #198754;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .notification p {
+            margin: 0 0 10px;
+            line-height: 1.5;
+        }
+
+        .notification small {
+            color: #777;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #198754;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-button">
+        ← Back to Dashboard
+    </a>
+
+    <h1>My Notifications</h1>
+    <p>Stay updated with your application information.</p>
+
+    {% if notifications %}
+
+        {% for notification in notifications %}
+
+            <div class="notification">
+
+                <p>{{ notification['message'] }}</p>
+
+                <small>
+                    {{ notification['created_at'] }}
+                </small>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Notifications Yet</h3>
+            <p>You don't have any notifications at the moment.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
